@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Login</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+/* --- Animated Gradient Background --- */
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(-45deg, #6a11cb, #2575fc, #ff6a00, #f9d423);
+  background-size: 400% 400%;
+  animation: gradientMove 15s ease infinite;
+}
+
+@keyframes gradientMove {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+/* --- Container --- */
+.container {
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(20px);
+  padding: 28px 28px;
+  width: 360px;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+  color: #fff;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+.container:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* --- Titles --- */
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 6px rgba(0,0,0,0.3);
+}
+
+/* --- Input Boxes --- */
+.inputBox {
+  margin-bottom: 16px;
+}
+
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  background: rgba(255,255,255,0.95);
+  color: #333;
+  transition: all 0.3s ease;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.15);
+}
+
+input[type="email"]::placeholder,
+input[type="password"]::placeholder {
+  color: #999;
+}
+
+input[type="email"]:focus,
+input[type="password"]:focus {
+  box-shadow: 0 0 12px rgba(255,255,255,0.8);
+  background: rgba(255,255,255,1);
+}
+
+/* --- Show Password --- */
+.showPass {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  color: #ffffff;
+}
+.showPass input {
+  margin-right: 8px;
+  accent-color: #ff8c00;
+}
+
+/* --- Buttons --- */
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ff8c00, #f83600);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  box-shadow: 0 6px 25px rgba(0,0,0,0.3);
+}
+button:hover {
+  background: linear-gradient(90deg, #f83600, #ff8c00);
+  box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+}
+
+/* --- Links --- */
+.link {
+  text-align: center;
+  margin-top: 12px;
+}
+.link a {
+  color: #fff;
+  cursor: pointer;
+  text-decoration: underline;
+  font-weight: 500;
+}
+.link a:hover {
+  color: #ff8c00;
+}
+
+/* --- Messages --- */
+.message {
+  text-align: center;
+  margin-top: 8px;
+  font-weight: 600;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+}
+
+/* --- Google Sign-in --- */
+.googlebox {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+/* --- Dashboard --- */
+#dashboardView {
+  text-align: center;
+}
+#dashboardView button {
+  margin-top: 20px;
+}
+
+/* --- Smooth hidden transitions --- */
+.hidden {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.hidden.show {
+  display: block;
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="loginView">
+<h2>Login</h2>
+
+<div class="inputBox">
+<input type="email" id="loginEmail" placeholder="Email">
+</div>
+
+<div class="inputBox">
+<input type="password" id="loginPassword" placeholder="Password">
+</div>
+
+<div class="showPass" onclick="togglePassword('loginPassword')">
+<input type="checkbox" id="showLoginPass"> Show Password
+</div>
+
+<button onclick="loginUser()">Login</button>
+
+<div class="googlebox">
+<div id="g_id_onload"
+    data-client_id="280490636311-jl3179h4185dprd9i4hlepjo6l3kivqp.apps.googleusercontent.com"
+    data-callback="handleCredentialResponse"
+    data-auto_prompt="false">
+</div>
+
+<div class="g_id_signin"
+    data-type="standard"
+    data-size="large"
+    data-theme="outline"
+    data-text="sign_in_with"
+    data-shape="rectangular">
+</div>
+</div>
+
+<p class="message" id="loginMsg"></p>
+
+<div class="link">
+<a onclick="showRegister()">Create Account</a>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div id="registerView" class="hidden">
+<h2>Register</h2>
+
+<div class="inputBox">
+<input type="email" id="regEmail" placeholder="Email">
+</div>
+
+<div class="inputBox">
+<input type="password" id="regPassword" placeholder="Password">
+</div>
+
+<div class="showPass" onclick="togglePassword('regPassword')">
+<input type="checkbox" id="showRegPass"> Show Password
+</div>
+
+<button onclick="registerUser()">Register</button>
+
+<p class="message" id="regMsg"></p>
+
+<div class="link">
+<a onclick="showLogin()">Back to Login</a>
+</div>
+</div>
+
+<!-- DASHBOARD / WELCOME -->
+<div id="dashboardView" class="hidden">
+<h2>Welcome!</h2>
+<p id="welcomeMsg"></p>
+<button onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<script>
+const Users=[];
+
+function showRegister(){
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("registerView").classList.remove("hidden");
+}
+function showLogin(){
+  document.getElementById("registerView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+}
+
+function togglePassword(id){
+  const input=document.getElementById(id);
+  input.type = (input.type==="password") ? "text":"password";
+}
+
+function registerUser(){
+  let email=document.getElementById("regEmail").value;
+  let pass=document.getElementById("regPassword").value;
+  let msg=document.getElementById("regMsg");
+
+  if(email==""||pass==""){
+    msg.innerText="All fields required"; msg.style.color="red"; return;
+  }
+  if(Users.find(u=>u.email===email)){
+    msg.innerText="Email already registered"; msg.style.color="red"; return;
+  }
+
+  Users.push({email:email,password:pass});
+  msg.innerText="Registration Successful!"; msg.style.color="#ffffff";
+
+  setTimeout(()=>{showLogin();},1500);
+}
+
+function loginUser(){
+  let email=document.getElementById("loginEmail").value;
+  let pass=document.getElementById("loginPassword").value;
+  let msg=document.getElementById("loginMsg");
+
+  let user=Users.find(u=>u.email===email && u.password===pass);
+  if(!user){
+    msg.innerText="Invalid email or password"; msg.style.color="red"; return;
+  }
+
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("registerView").classList.add("hidden");
+  document.getElementById("dashboardView").classList.remove("hidden");
+  document.getElementById("welcomeMsg").innerText=`Logged in as: ${email}`;
+}
+
+function handleCredentialResponse(response){
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("registerView").classList.add("hidden");
+  document.getElementById("dashboardView").classList.remove("hidden");
+  document.getElementById("welcomeMsg").innerText="Logged in with Google!";
+}
+
+function logout(){
+  document.getElementById("dashboardView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+  document.getElementById("loginMsg").innerText="";
+}
+</script>
+
+</body>
+</html>
